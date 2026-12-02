@@ -12,7 +12,7 @@ from datetime import datetime, timezone
 from redis.asyncio import Redis
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
-from aiohttp import web
+from aiohttp import ClientSession, web
 from aiogram import Bot, Dispatcher
 from aiogram.client.default import DefaultBotProperties
 from aiogram.enums import ParseMode, ChatType, ChatMemberStatus
@@ -1467,6 +1467,31 @@ async def moderate_chat(message: Message):
         )
 
 
+async def keep_alive():
+    """Периодически обращается к публичному URL, чтобы сервис получал входящий HTTP-трафик."""
+    logger.info("Автопинг Render запущен: интервал 10 минут")
+
+    timeout = 10
+
+    async with ClientSession() as session:
+        while True:
+            await asyncio.sleep(10 * 60)
+
+            try:
+                async with session.get(
+                    RENDER_EXTERNAL_URL,
+                    timeout=timeout
+                ) as response:
+                    logger.info(
+                        "Автопинг Render: HTTP %s",
+                        response.status
+                    )
+            except asyncio.CancelledError:
+                raise
+            except Exception:
+                logger.exception("Ошибка автопинга Render")
+
+
 # ==================================================
 # 13. ПРОВЕРКА ДОСТУПНОСТИ RENDER
 # ==================================================
@@ -1759,6 +1784,8 @@ async def main_async():
         logger.info(
             "Telegram Webhook успешно установлен"
         )
+
+        create_background_task(keep_alive())
 
         await asyncio.Event().wait()
 
