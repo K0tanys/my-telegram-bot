@@ -20,6 +20,12 @@ from aiogram.exceptions import TelegramAPIError
 from aiogram.types import Message, Update
 
 from config import CHAT_LINK, TARGET_COMMANDS, TOPIC_NAMES
+from announcement_utils import (
+    REDIS_TIMER_PREFIX,
+    format_remaining,
+    is_announcement_message,
+    redis_timer_key,
+)
 
 
 # ==================================================
@@ -378,7 +384,6 @@ async def init_database():
         logger.exception("Upstash Redis пока недоступен; включён резервный режим Neon.")
 
 
-REDIS_TIMER_PREFIX = "gamefloid:announcement_timer:"
 REDIS_REGISTER_SCRIPT = """
 local current = redis.call('GET', KEYS[1])
 if current then
@@ -397,10 +402,6 @@ end
 redis.call('SET', KEYS[1], ARGV[1] .. '|' .. ARGV[2], 'EX', ARGV[3], 'NX')
 return {1, 0, 1}
 """
-
-
-def redis_timer_key(user_id, topic_id):
-    return f"{REDIS_TIMER_PREFIX}{user_id}:{topic_id}"
 
 
 async def hydrate_redis_timers():
@@ -483,13 +484,6 @@ async def persist_announcement_timer(
             if attempt < 3:
                 await asyncio.sleep(attempt * 2)
 
-
-
-def format_remaining(seconds):
-    seconds = max(0, int(seconds))
-    hours, remainder = divmod(seconds, 3600)
-    minutes, secs = divmod(remainder, 60)
-    return f"{hours:02d}:{minutes:02d}:{secs:02d}"
 
 
 async def register_announcement_neon(user_id, topic_id, message_id, media_group_id=None):
@@ -923,33 +917,6 @@ async def handle_timer_command(message, current_topic):
         current_topic
     )
     return True
-
-
-def is_announcement_message(message):
-    """
-    Учитывает текст, подписи и пользовательские медиа.
-    Сервисные сообщения и пустые сообщения не считаются объявлениями.
-    """
-    if message.text or message.caption:
-        return True
-
-    media_fields = (
-        "photo",
-        "video",
-        "animation",
-        "document",
-        "audio",
-        "voice",
-        "video_note",
-        "sticker",
-        "contact",
-        "location",
-        "venue",
-        "poll",
-        "dice",
-        "paid_media",
-    )
-    return any(getattr(message, field, None) for field in media_fields)
 
 
 async def moderate_announcement(message, current_topic):
