@@ -19,7 +19,7 @@ from aiogram.exceptions import TelegramAPIError
 from aiogram.types import Message, Update
 
 from config import CHAT_LINK, TOPIC_NAMES
-from bot_utils import TARGET_COMMAND_SET, escape, is_target_command
+from bot_utils import TARGET_COMMAND_SET, escape, get_topic_link, is_target_command
 from announcement_utils import (
     REDIS_TIMER_PREFIX,
     format_remaining,
@@ -234,20 +234,6 @@ def create_persistence_task(coro):
 async def wait_for_persistence_tasks():
     if persistence_tasks:
         await asyncio.gather(*list(persistence_tasks), return_exceptions=True)
-
-
-def get_topic_link(topic_id):
-
-    if not topic_id:
-        return None
-
-    base_url = (
-        CHAT_LINK.rstrip("/")
-        .rsplit("/", 1)[0]
-    )
-
-    return f"{base_url}/{topic_id}"
-
 
 
 # ==================================================

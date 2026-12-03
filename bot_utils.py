@@ -2,7 +2,7 @@
 
 import html
 
-from config import TARGET_COMMANDS
+from config import CHAT_LINK, TARGET_COMMANDS
 
 
 def escape(value):
@@ -54,3 +54,16 @@ def is_target_command(text):
     )[0].lower()
 
     return command in TARGET_COMMAND_SET
+
+
+def get_topic_link(topic_id):
+
+    if not topic_id:
+        return None
+
+    base_url = (
+        CHAT_LINK.rstrip("/")
+        .rsplit("/", 1)[0]
+    )
+
+    return f"{base_url}/{topic_id}"
