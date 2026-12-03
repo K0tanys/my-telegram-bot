@@ -1,6 +1,7 @@
 import asyncio
 import asyncpg
 import hmac
+import html
 import logging
 import os
 import re
