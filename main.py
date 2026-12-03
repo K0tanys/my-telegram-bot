@@ -911,7 +911,7 @@ async def moderate_announcement(message, current_topic):
 
 # ==================================================
 # 10. ОТЧЁТ АДМИНИСТРАЦИИ
-# ===async def send_admin_report(
+async def send_admin_report(
     topic_id,
     user_id,
     first_name,
