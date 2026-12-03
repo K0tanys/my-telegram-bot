@@ -1,6 +1,5 @@
 import asyncio
 import asyncpg
-import html
 import hmac
 import logging
 import os
@@ -19,7 +18,8 @@ from aiogram.enums import ParseMode, ChatType, ChatMemberStatus
 from aiogram.exceptions import TelegramAPIError
 from aiogram.types import Message, Update
 
-from config import CHAT_LINK, TARGET_COMMANDS, TOPIC_NAMES
+from config import CHAT_LINK, TOPIC_NAMES
+from bot_utils import TARGET_COMMAND_SET, escape, is_target_command
 from announcement_utils import (
     REDIS_TIMER_PREFIX,
     format_remaining,
@@ -134,57 +134,6 @@ dp = Dispatcher()
 # ==================================================
 # 6. ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ
 # ==================================================
-
-def escape(value):
-    return html.escape(
-        str(value or ""),
-        quote=True
-    )
-
-
-def normalize_commands(commands):
-
-    if isinstance(commands, str):
-        commands = (commands,)
-
-    result = set()
-
-    for item in commands:
-
-        command = str(item).strip().lower()
-
-        if not command:
-            continue
-
-        command = command.lstrip("/")
-
-        result.add(command)
-        result.add("/" + command)
-
-    return result
-
-
-TARGET_COMMAND_SET = normalize_commands(
-    TARGET_COMMANDS
-)
-
-
-def is_target_command(text):
-
-    if not text or not text.strip():
-        return False
-
-    first_part = text.strip().split(
-        maxsplit=1
-    )[0]
-
-    command = first_part.split(
-        "@",
-        1
-    )[0].lower()
-
-    return command in TARGET_COMMAND_SET
-
 
 def make_check_relay_signature(
     chat_id: int,
