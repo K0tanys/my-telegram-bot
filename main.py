@@ -21,6 +21,7 @@ from aiogram.types import Message, Update
 
 from config import CHAT_LINK, TOPIC_NAMES
 from bot_utils import TARGET_COMMAND_SET, escape, get_topic_link, is_ignored_topic, is_target_group, is_target_command, make_check_relay_signature
+from report_utils import build_admin_report_text
 from announcement_utils import (
     REDIS_TIMER_PREFIX,
     format_remaining,
@@ -910,9 +911,7 @@ async def moderate_announcement(message, current_topic):
 
 # ==================================================
 # 10. ОТЧЁТ АДМИНИСТРАЦИИ
-# ==================================================
-
-async def send_admin_report(
+# ===async def send_admin_report(
     topic_id,
     user_id,
     first_name,
@@ -926,63 +925,16 @@ async def send_admin_report(
 
     try:
 
-        if user_id:
-
-            mention = (
-                f'<a href="tg://user?id={user_id}">'
-                f'{escape(first_name)}</a>'
-            )
-
-            user_id_text = f"<code>{user_id}</code>"
-
-        else:
-
-            mention = escape(first_name)
-
-            user_id_text = (
-                "Анонимно, от имени группы"
-            )
-
-        username_text = (
-            f" | @{escape(username)}"
-            if username
-            else ""
-        )
-
-        topic_name = escape(
-            TOPIC_NAMES.get(
-                topic_id,
-                f"Тема {topic_id}"
-                if topic_id
-                else "Основной чат"
-            )
-        )
-
-        topic_url = get_topic_link(topic_id)
-
-        if topic_url:
-
-            topic_display = (
-                f'<a href="{escape(topic_url)}">'
-                f'{topic_name}</a>'
-            )
-
-        else:
-
-            topic_display = topic_name
-
-        report_text = (
-            "🚨 <b>Отчёт о нарушении правил чата</b>\n\n"
-            f"👤 <b>Нарушитель:</b> "
-            f"{mention}{username_text}\n"
-            f"🆔 <b>ID пользователя:</b> "
-            f"{user_id_text}\n"
-            f"🏷 <b>Тема нарушения:</b> "
-            f"{topic_display}\n"
-            f"⌨️ <b>Запрещённая команда:</b> "
-            f"<code>{escape(command_text)}</code>\n\n"
-            f"🗑 <b>Удаление команды:</b> "
-            f"{'Успешно' if command_deleted else 'Не удалось'}"
+        report_text = build_admin_report_text(
+            topic_id=topic_id,
+            user_id=user_id,
+            first_name=first_name,
+            username=username,
+            command_text=command_text,
+            command_deleted=command_deleted,
+            topic_names=TOPIC_NAMES,
+            escape_text=escape,
+            topic_link_builder=get_topic_link
         )
 
         await bot.send_message(
