@@ -1,5 +1,6 @@
 """Pure helpers for HTML escaping and command matching."""
 
+import hmac
 import html
 
 from config import CHAT_LINK, TARGET_COMMANDS
@@ -85,7 +86,6 @@ def is_target_group(message, target_group_id):
 def is_ignored_topic(message, allowed_topic_id):
     """Проверяет, что сообщение находится в исключённой теме."""
     return message.message_thread_id == allowed_topic_id
-
 
 
 def make_check_relay_signature(
