@@ -85,3 +85,27 @@ def is_target_group(message, target_group_id):
 def is_ignored_topic(message, allowed_topic_id):
     """Проверяет, что сообщение находится в исключённой теме."""
     return message.message_thread_id == allowed_topic_id
+
+
+
+def make_check_relay_signature(
+    bot_token: str,
+    chat_id: int,
+    topic_id: int,
+    original_message_id: int
+) -> str:
+    """
+    Создаёт подпись для подтверждённой анонимной команды /check.
+
+    Подпись проверяется Telethon Worker.
+    """
+
+    payload = (
+        f"{chat_id}:{topic_id}:{original_message_id}"
+    )
+
+    return hmac.new(
+        bot_token.encode("utf-8"),
+        payload.encode("utf-8"),
+        "sha256"
+    ).hexdigest()

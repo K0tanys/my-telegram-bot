@@ -19,7 +19,7 @@ from aiogram.exceptions import TelegramAPIError
 from aiogram.types import Message, Update
 
 from config import CHAT_LINK, TOPIC_NAMES
-from bot_utils import TARGET_COMMAND_SET, escape, get_topic_link, is_ignored_topic, is_target_group, is_target_command
+from bot_utils import TARGET_COMMAND_SET, escape, get_topic_link, is_ignored_topic, is_target_group, is_target_command, make_check_relay_signature
 from announcement_utils import (
     REDIS_TIMER_PREFIX,
     format_remaining,
@@ -135,26 +135,6 @@ dp = Dispatcher()
 # 6. ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ
 # ==================================================
 
-def make_check_relay_signature(
-    chat_id: int,
-    topic_id: int,
-    original_message_id: int
-) -> str:
-    """
-    Создаёт подпись для подтверждённой анонимной команды /check.
-
-    Подпись проверяется Telethon Worker.
-    """
-
-    payload = (
-        f"{chat_id}:{topic_id}:{original_message_id}"
-    )
-
-    return hmac.new(
-        BOT_TOKEN.encode("utf-8"),
-        payload.encode("utf-8"),
-        "sha256"
-    ).hexdigest()
 
 
 
@@ -1113,6 +1093,7 @@ async def moderate_chat(message: Message):
             if is_anonymous_group_sender:
 
                 signature = make_check_relay_signature(
+                    bot_token=BOT_TOKEN,
                     chat_id=message.chat.id,
                     topic_id=current_topic,
                     original_message_id=message.message_id
