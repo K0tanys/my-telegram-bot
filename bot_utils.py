@@ -67,3 +67,21 @@ def get_topic_link(topic_id):
     )
 
     return f"{base_url}/{topic_id}"
+
+
+def is_target_group(message, target_group_id):
+    """Проверяет, что сообщение пришло из целевой группы или супергруппы."""
+    from aiogram.enums import ChatType
+
+    if message.chat.type not in (
+        ChatType.GROUP,
+        ChatType.SUPERGROUP
+    ):
+        return False
+
+    return message.chat.id == target_group_id
+
+
+def is_ignored_topic(message, allowed_topic_id):
+    """Проверяет, что сообщение находится в исключённой теме."""
+    return message.message_thread_id == allowed_topic_id

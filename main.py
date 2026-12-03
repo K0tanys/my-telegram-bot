@@ -19,7 +19,7 @@ from aiogram.exceptions import TelegramAPIError
 from aiogram.types import Message, Update
 
 from config import CHAT_LINK, TOPIC_NAMES
-from bot_utils import TARGET_COMMAND_SET, escape, get_topic_link, is_target_command
+from bot_utils import TARGET_COMMAND_SET, escape, get_topic_link, is_ignored_topic, is_target_group, is_target_command
 from announcement_utils import (
     REDIS_TIMER_PREFIX,
     format_remaining,
@@ -157,31 +157,6 @@ def make_check_relay_signature(
     ).hexdigest()
 
 
-# ==================================================
-# 7. ПРОВЕРКА ЦЕЛЕВОЙ ГРУППЫ
-# ==================================================
-
-def is_target_group(message: Message):
-
-    if message.chat.type not in (
-        ChatType.GROUP,
-        ChatType.SUPERGROUP
-    ):
-        return False
-
-    return message.chat.id == TARGET_GROUP_ID
-
-
-# ==================================================
-# 8. ПРОВЕРКА ИСКЛЮЧЁННОЙ ТЕМЫ
-# ==================================================
-
-def is_ignored_topic(message: Message):
-
-    return (
-        message.message_thread_id
-        == ALLOWED_TOPIC_ID
-    )
 
 
 # ==================================================
@@ -1092,7 +1067,7 @@ async def moderate_chat(message: Message):
 
     # ШАГ 1. ПРОВЕРЯЕМ ГРУППУ
 
-    if not is_target_group(message):
+    if not is_target_group(message, TARGET_GROUP_ID):
         return
 
     # ШАГ 2. ИСКЛЮЧАЕМ АДМИНСКИЙ ЧАТ
@@ -1184,7 +1159,7 @@ async def moderate_chat(message: Message):
 
     # ШАГ 5. ПОЛНОСТЬЮ ИСКЛЮЧАЕМ ТЕМУ 18600
 
-    if is_ignored_topic(message):
+    if is_ignored_topic(message, ALLOWED_TOPIC_ID):
 
         logger.info(
             "Тема %s исключена из модерации. "
